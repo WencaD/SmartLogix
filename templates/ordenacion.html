@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Ordenación - SmartLogix{% endblock %}
+{% block content %}
+<!-- Hero Banner Púrpura -->
+<div class="card border-0 shadow-sm rounded-4 mb-5 bg-primary text-white">
+    <div class="card-body p-4 d-flex align-items-center">
+        <div class="bg-white text-primary rounded-4 p-3 me-4 shadow-sm">
+            <i class="bi bi-sort-down-alt display-6"></i>
+        </div>
+        <div>
+            <p class="mb-1 text-light fw-bold text-uppercase small">Módulo Algorítmico 1</p>
+            <h2 class="fw-bolder mb-1">Ordenación Comparativa</h2>
+            <p class="mb-0 fs-6 text-light opacity-75">Benchmarking de algoritmos de ordenamiento (Burbuja, Quick Sort, Merge Sort) con datos en tiempo real.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-5">
+        <div class="card h-100 p-2 bg-white shadow-sm border-0 rounded-4">
+            <div class="card-header border-0 bg-transparent pt-4 pb-0">
+                <h4 class="fw-bold text-dark"><i class="bi bi-sliders me-2 text-primary"></i>Configuración</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-bold">Ordenar pedidos de la BD por:</label>
+                        <select class="form-select bg-light border-0 p-3 fs-5 shadow-sm" name="atributo">
+                            <option value="urgencia" {% if resultado and resultado.atributo == 'urgencia' %}selected{% endif %}>Urgencia</option>
+                            <option value="peso" {% if resultado and resultado.atributo == 'peso' %}selected{% endif %}>Peso</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 p-3 fs-5 fw-bold rounded-3 mt-2 shadow-sm">
+                        <i class="bi bi-play-fill me-2"></i>Generar y Ordenar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-7">
+        {% if resultado %}
+        <div class="card h-100 p-1 bg-white shadow-sm border-0 rounded-4">
+            <div class="card-body d-flex flex-column">
+                <h5 class="text-muted fw-bold mb-4"><i class="bi bi-stopwatch me-2 text-primary"></i>Tiempos de Ejecución</h5>
+                
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="p-3 rounded-3 bg-light border-start border-4 border-danger shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark"><i class="bi bi-hourglass-bottom me-2 text-danger"></i>Método Burbuja</span>
+                            <span class="fs-5 fw-bolder text-danger">{{ "%.2f"|format(resultado.tiempos['Burbuja']) }} ms</span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-3 rounded-3 bg-light border-start border-4 border-warning shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark"><i class="bi bi-bezier2 me-2 text-warning"></i>Merge Sort</span>
+                            <span class="fs-5 fw-bolder text-warning">{{ "%.2f"|format(resultado.tiempos['Merge Sort']) }} ms</span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-3 rounded-3 bg-light border-start border-4 border-success shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark"><i class="bi bi-lightning-charge me-2 text-success"></i>Quick Sort</span>
+                            <span class="fs-5 fw-bolder text-success">{{ "%.2f"|format(resultado.tiempos['Quick Sort']) }} ms</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-auto">
+                    <p class="mb-2 text-muted fw-bold"><i class="bi bi-list-check me-2 text-primary"></i>Top 5 Pedidos Ordenados:</p>
+                    <div class="p-3 rounded-4 bg-light border-0 shadow-sm d-flex flex-column gap-2">
+                        {% for p in resultado.top5 %}
+                        <div class="d-flex justify-content-between align-items-center bg-white p-2 rounded-3 shadow-sm border border-light">
+                            <span class="text-dark fw-bold small"><i class="bi bi-box-seam me-2 text-primary"></i>Pedido #{{ p.id_pedido }}</span>
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                                {% if resultado.atributo == 'peso' %}
+                                    {{ p.peso }} kg
+                                {% else %}
+                                    {{ p.urgencia }} ★
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card h-100 bg-white shadow-sm border-0 rounded-4 d-flex flex-column justify-content-center align-items-center text-center p-5" style="border: 2px dashed #dee2e6 !important;">
+            <div class="bg-light rounded-circle p-4 mb-4">
+                <i class="bi bi-bar-chart-steps text-primary" style="font-size: 4rem;"></i>
+            </div>
+            <h3 class="text-dark fw-bold mb-2">Panel de Resultados</h3>
+            <p class="text-muted fs-6 px-4">Selecciona un criterio a la izquierda y presiona <strong>"Generar y Ordenar"</strong>. El sistema procesará los clientes de tu Base de Datos usando tres algoritmos simultáneamente y coronará al más veloz.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
